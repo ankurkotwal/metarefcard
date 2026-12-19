@@ -13,6 +13,17 @@ height: 250px;
 object-fit: cover;
 }
 
+.image-box-fit-height {
+height: 250px;
+}
+
+.image-box-fit-height img {
+height: 100%;
+width: auto;
+max-width: 100%;
+display: block;
+}
+
 .image-box-crop-top {
 max-width: 1000px;
 /* max-height: 250px; */
