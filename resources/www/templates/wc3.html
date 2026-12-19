@@ -1,0 +1,40 @@
+{{template "header.html" .}}
+<script>
+function mrcPageReady() {
+  let game = 'wc3';
+  registerPresetHandlers(game);
+  ga('set', 'game', game);
+}
+</script>
+<div id="wc3">
+  <div class="image-box-fit-height">
+    <img src="banner_wc3.jpg?v=2" alt="Wing Commander III: Heart of the Tiger" style="height:250px;width:auto;max-width:100%;display:block;" />
+  </div>
+  <div class="form-group mt-3">
+    <p>
+      Select a controller or joystick below to view the default
+      <b>Wing Commander III: Heart of the Tiger (30th Anniversary Edition)</b>
+      control scheme (based on the
+      <a href="https://steamcommunity.com/app/2008740/discussions/0/567050945381278625/" target="_blank" rel="noopener">official Steam setup guide</a>).
+    </p>
+    <p class="small text-muted">
+      Colour legend:
+      <span class="badge" style="background-color:#2780e3;color:#fff">Space Flight</span>
+      <span class="badge" style="background-color:#ff0039;color:#fff">LB / L1 Modifier</span>
+      <span class="badge" style="background-color:#ff7518;color:#fff">Nav Map</span>
+      <span class="badge" style="background-color:#3fb618;color:#fff">On the Ship</span>
+    </p>
+    <label for="wc3ControllerSelect"><b>Controller / Joystick</b></label>
+    <select class="form-control col-sm-5" id="wc3ControllerSelect">
+      {{range .Presets}}
+      <option value="{{.ID}}">{{.Label}}</option>
+      {{end}}
+    </select>
+    <div id="wc3Progressbar" style="display: none" class="progress mt-2 col-sm-5 p-0">
+      <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated" role="progressbar"
+        aria-valuenow="75" aria-valuemin="0" aria-valuemax="100" style="width: 100%"></div>
+    </div>
+  </div>
+  <div id="wc3Images"></div>
+</div>
+{{template "footer.html" .}}

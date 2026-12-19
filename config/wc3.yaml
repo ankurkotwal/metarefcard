@@ -1,0 +1,235 @@
+---
+Logo: wc3
+Presets:
+  - id: steamdeck
+    label: "Steam Deck (Steam Input - Developer Unofficial)"
+    device: SteamDeck
+    scheme: steamdeck
+  - id: steamcontroller
+    label: "Steam Controller (Steam Input)"
+    device: SteamController
+    scheme: steamdeck
+  - id: xbox
+    label: "Xbox Controller (Series X/S, One, 360)"
+    device: GamePad
+    scheme: xbox
+  - id: ds4
+    label: "PlayStation Controller (DualSense / DualShock)"
+    device: DualShock4
+    scheme: playstation
+  - id: extreme3dpro
+    label: "Logitech Extreme 3D Pro"
+    device: LogitechExtreme3DPro
+    scheme: joystick_uaxis
+  - id: t16000m
+    label: "Thrustmaster T.16000M"
+    device: T16000M
+    scheme: joystick_uaxis
+  - id: hotasx
+    label: "Thrustmaster T.Flight HOTAS X"
+    device: ThrustMasterTFlightHOTASX
+    scheme: joystick_zaxis
+  - id: stickx
+    label: "Thrustmaster T.Flight Stick X"
+    device: 044FB106
+    scheme: joystick_uaxis
+
+Schemes:
+  steamdeck:
+    "1. Space Flight":
+      Pad_RTrigger: ["Fire Guns"]
+      Pad_LTrigger: ["Fire Missile"]
+      Pad_RBumper: ["Cycle Target"]
+      Pad_LBumper: ["Modifier (LB)"]
+      Pad_A: ["Fire Guns / Select"]
+      Pad_B: ["Drop Decoy"]
+      Pad_X: ["Afterburners"]
+      Pad_Y: ["Cycle Missile"]
+      Pad_LStickY: ["Pitch"]
+      Pad_LStickX: ["Yaw"]
+      Pad_LThumb: ["Autopilot"]
+      Pad_RStickY: ["Speed Up / Down"]
+      Pad_RThumb: ["Lock & Match Speed"]
+      Pad_Start: ["Options Menu"]
+      Pad_Back: ["Cycle VDU"]
+      Pad_DPadUp: ["Cycle Comms"]
+      Pad_DPadDown: ["Cycle Power"]
+      Pad_DPadRight: ["Inc Power / Comms", "Hold: Max Power"]
+      Pad_DPadLeft: ["Dec Power / Back", "Hold: Reset Power"]
+      Pad_L4: ["Exit Game Menu"]
+      Pad_L5: ["Confirm Exit (Y)"]
+      Pad_R5: ["Cancel Exit (N)"]
+    "2. LB Modifier":
+      Pad_RBumper: ["LB: Lock Target"]
+      Pad_RTrigger: ["LB: Sync Guns"]
+      Pad_A: ["LB: Cycle Guns"]
+      Pad_X: ["LB: Jump"]
+      Pad_B: ["LB: Cloak"]
+      Pad_Y: ["LB: Select All Missiles"]
+      Pad_RStickX: ["LB: Roll Left / Right"]
+      Pad_Start: ["LB: Eject"]
+      Pad_Back: ["LB: Nav Map"]
+      Pad_DPadUp: ["LB: View Front"]
+      Pad_DPadRight: ["LB: View Right"]
+      Pad_DPadLeft: ["LB: View Left"]
+      Pad_DPadDown: ["LB: View Rear / Turret"]
+    "3. Nav Map":
+      Pad_A: ["Nav: Next Point"]
+      Pad_LBumper: ["Nav: Cycle Targets"]
+      Pad_LTrigger: ["Nav: Exit"]
+    "4. On the Ship":
+      Pad_LStickY: ["Ship: Cursor Y"]
+      Pad_LStickX: ["Ship: Cursor X"]
+      Pad_A: ["Ship: Select"]
+      Pad_X: ["Ship: Next Hotspot"]
+
+  xbox:
+    "1. Space Flight":
+      Pad_RTrigger: ["Fire Guns"]
+      Pad_LTrigger: ["Fire Missile"]
+      Pad_RBumper: ["Cycle Target"]
+      Pad_LBumper: ["Modifier (LB)"]
+      Pad_A: ["Fire Guns / Select"]
+      Pad_B: ["Drop Decoy"]
+      Pad_X: ["Afterburners"]
+      Pad_Y: ["Cycle Missile"]
+      Pad_LStickY: ["Pitch"]
+      Pad_LStickX: ["Yaw"]
+      Pad_LThumb: ["Autopilot"]
+      Pad_RStickY: ["Speed Up / Down"]
+      Pad_RThumb: ["Lock & Match Speed"]
+      Pad_Start: ["Options Menu"]
+      Pad_Back: ["Cycle VDU"]
+      Pad_DPadUp: ["Cycle Comms"]
+      Pad_DPadDown: ["Cycle Power"]
+      Pad_DPadRight: ["Inc Power / Select Comms"]
+      Pad_DPadLeft: ["Dec Power / Comms Back"]
+    "2. LB Modifier":
+      Pad_RBumper: ["LB: Lock Target"]
+      Pad_RTrigger: ["LB: Sync Guns"]
+      Pad_A: ["LB: Cycle Guns"]
+      Pad_X: ["LB: Jump"]
+      Pad_B: ["LB: Cloak"]
+      Pad_Y: ["LB: Select All Missiles"]
+      Pad_RStickX: ["LB: Roll Left / Right"]
+      Pad_DPadUp: ["LB: View Front"]
+      Pad_DPadRight: ["LB: View Right"]
+      Pad_DPadLeft: ["LB: View Left"]
+      Pad_DPadDown: ["LB: View Rear / Turret"]
+      Pad_Start: ["LB: Eject"]
+      Pad_Back: ["LB: Nav Map"]
+    "3. Nav Map":
+      Pad_RBumper: ["Nav: Next Point"]
+      Pad_LBumper: ["Nav: Prev Point"]
+      Pad_A: ["Nav: Cycle Targets"]
+      Pad_B: ["Nav: Exit"]
+      Pad_Start: ["Nav: Exit"]
+      Pad_Back: ["Nav: Exit"]
+    "4. On the Ship":
+      Pad_LStickY: ["Ship: Cursor Y"]
+      Pad_LStickX: ["Ship: Cursor X"]
+      Pad_A: ["Ship: Select"]
+      Pad_RBumper: ["Ship: Next Hotspot"]
+      Pad_LBumper: ["Ship: Prev Hotspot"]
+      Pad_Start: ["Ship: Exit Menu"]
+      Pad_Y: ["Ship: Confirm Exit"]
+      Pad_B: ["Ship: Cancel Exit"]
+
+  playstation:
+    "1. Space Flight":
+      RYAxis: ["Fire Guns"]
+      RXAxis: ["Fire Missile"]
+      "6": ["Cycle Target"]
+      "5": ["Modifier (L1)"]
+      "2": ["Fire Guns / Select"]
+      "3": ["Drop Decoy"]
+      "1": ["Afterburners"]
+      "4": ["Cycle Missile"]
+      YAxis: ["Pitch"]
+      XAxis: ["Yaw"]
+      "11": ["Autopilot"]
+      RZAxis: ["Speed Up / Down"]
+      "12": ["Lock & Match Speed"]
+      "8": ["Options Menu"]
+      "7": ["Cycle VDU"]
+      POV1Up: ["Cycle Comms"]
+      POV1Down: ["Cycle Power"]
+      POV1Right: ["Inc Power / Select Comms"]
+      POV1Left: ["Dec Power / Comms Back"]
+    "2. LB Modifier":
+      "6": ["L1: Lock Target"]
+      RYAxis: ["L1: Sync Guns"]
+      "2": ["L1: Cycle Guns"]
+      "1": ["L1: Jump"]
+      "3": ["L1: Cloak"]
+      "4": ["L1: Select All Missiles"]
+      ZAxis: ["L1: Roll Left / Right"]
+      POV1Up: ["L1: View Front"]
+      POV1Right: ["L1: View Right"]
+      POV1Left: ["L1: View Left"]
+      POV1Down: ["L1: View Rear / Turret"]
+      "8": ["L1: Eject"]
+      "7": ["L1: Nav Map"]
+    "3. Nav Map":
+      "6": ["Nav: Next Point"]
+      "5": ["Nav: Prev Point"]
+      "2": ["Nav: Cycle Targets"]
+      "3": ["Nav: Exit"]
+      "8": ["Nav: Exit"]
+      "7": ["Nav: Exit"]
+    "4. On the Ship":
+      YAxis: ["Ship: Cursor Y"]
+      XAxis: ["Ship: Cursor X"]
+      "2": ["Ship: Select"]
+      "6": ["Ship: Next Hotspot"]
+      "5": ["Ship: Prev Hotspot"]
+      "8": ["Ship: Exit Menu"]
+      "4": ["Ship: Confirm Exit"]
+      "3": ["Ship: Cancel Exit"]
+
+  joystick_uaxis:
+    "1. Space Flight":
+      YAxis: ["Pitch"]
+      XAxis: ["Yaw"]
+      RZAxis: ["Roll Left / Right"]
+      UAxis: ["Speed Control"]
+      "1": ["Fire Guns"]
+      "2": ["Fire Missile"]
+      "3": ["Cycle Target"]
+      "4": ["Lock Target"]
+      "5": ["Options Menu"]
+      POV1Up: ["View Front"]
+      POV1Right: ["View Right"]
+      POV1Left: ["View Left"]
+      POV1Down: ["View Rear / Turret"]
+    "4. On the Ship":
+      YAxis: ["Ship: Cursor Y"]
+      XAxis: ["Ship: Cursor X"]
+      "1": ["Ship: Select"]
+      "2": ["Ship: Next Hotspot"]
+      "3": ["Ship: Prev Hotspot"]
+      "4": ["Ship: Esc / Skip Cinematic"]
+
+  joystick_zaxis:
+    "1. Space Flight":
+      YAxis: ["Pitch"]
+      XAxis: ["Yaw"]
+      RZAxis: ["Roll Left / Right"]
+      ZAxis: ["Speed Control"]
+      "1": ["Fire Guns"]
+      "2": ["Fire Missile"]
+      "3": ["Cycle Target"]
+      "4": ["Lock Target"]
+      "5": ["Options Menu"]
+      POV1Up: ["View Front"]
+      POV1Right: ["View Right"]
+      POV1Left: ["View Left"]
+      POV1Down: ["View Rear / Turret"]
+    "4. On the Ship":
+      YAxis: ["Ship: Cursor Y"]
+      XAxis: ["Ship: Cursor X"]
+      "1": ["Ship: Select"]
+      "2": ["Ship: Next Hotspot"]
+      "3": ["Ship: Prev Hotspot"]
+      "4": ["Ship: Esc / Skip Cinematic"]
+...

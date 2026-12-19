@@ -14,6 +14,7 @@ import (
 	"github.com/ankurkotwal/metarefcard/mrc/common"
 	"github.com/ankurkotwal/metarefcard/mrc/fs2020"
 	"github.com/ankurkotwal/metarefcard/mrc/sws"
+	"github.com/ankurkotwal/metarefcard/mrc/wc3"
 	"github.com/gin-contrib/pprof"
 	"github.com/gin-gonic/gin"
 )
@@ -51,6 +52,7 @@ func GetServer(debugMode bool, gameArgs GameToInputFiles) (*gin.Engine, string) 
 	router.LoadHTMLGlob("resources/www/templates/*.html")
 	router.StaticFile("/favicon.ico", "resources/www/static/favicon.ico")
 	router.StaticFile("/logo_metarefcard.png", "resources/www/static/logo_metarefcard.png")
+	router.StaticFile("/banner_wc3.jpg", "resources/www/static/banner_wc3.jpg")
 	router.StaticFile("/main.css", "resources/www/static/main.css")
 	router.StaticFile("/script.js", "resources/www/static/script.js")
 
@@ -82,6 +84,21 @@ func GetServer(debugMode bool, gameArgs GameToInputFiles) (*gin.Engine, string) 
 		}
 
 	}
+
+	// Pre-built preset game: Wing Commander III
+	router.GET("/wc3", func(c *gin.Context) {
+		presetLog := common.NewLog()
+		c.HTML(http.StatusOK, "wc3.html", gin.H{
+			"Title":   config.AppName,
+			"Version": config.Version,
+			"Domain":  config.Domain,
+			"Presets": wc3.GetPresets(presetLog),
+		})
+	})
+	router.GET("/api/wc3", func(c *gin.Context) {
+		controllerID := c.Query("controller")
+		sendPresetResponse(controllerID, c)
+	})
 
 	// Run on port 8080 unless PORT varilable specified
 	port := os.Getenv("PORT")
@@ -152,6 +169,26 @@ func sendResponse(loadedFiles [][]byte, handler common.FuncRequestHandler,
 	generatedFiles, _ := common.GenerateImages(overlaysByImage, gameContexts,
 		gameLogo, config, log)
 
+	writeCardHTMLResponse(generatedFiles, log, c)
+}
+
+func sendPresetResponse(controllerID string, c *gin.Context) {
+	log := common.NewLog()
+
+	overlaysByProfile, gameContexts, gameLogo, err := wc3.BuildOverlays(controllerID, config, log)
+	if err != nil {
+		c.Data(http.StatusBadRequest, "text/html; charset=utf-8",
+			[]byte(fmt.Sprintf(`<p class="text-danger">%s</p>`, err.Error())))
+		return
+	}
+
+	generatedFiles, _ := common.GenerateImages(overlaysByProfile, gameContexts,
+		gameLogo, config, log)
+
+	writeCardHTMLResponse(generatedFiles, log, c)
+}
+
+func writeCardHTMLResponse(generatedFiles []bytes.Buffer, log *common.Logger, c *gin.Context) {
 	// Generate HTML for images
 	cardTempl := "resources/www/templates/refcard.html"
 	t, err := template.New(path.Base(cardTempl)).ParseFiles(cardTempl)

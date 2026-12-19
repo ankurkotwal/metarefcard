@@ -112,3 +112,38 @@ function callBackend(url, files, progressbar, imageContainer) {
     contentType: false
   });
 }
+
+function registerPresetHandlers(game) {
+  let controllerSelect = $('#' + game + 'ControllerSelect');
+  let progressbar = $('#' + game + 'Progressbar');
+  let imageContainer = $('#' + game + 'Images');
+  let navItem = $('#' + game + 'Nav')[0];
+  if (navItem) {
+    navItem.className += ' active';
+  }
+
+  function loadSelectedPreset() {
+    let controller = controllerSelect.val();
+    if (!controller) {
+      return;
+    }
+    imageContainer.empty();
+    progressbar.show();
+    $.ajax({
+      url: '/api/' + game,
+      data: { controller: controller },
+      type: 'GET',
+      success: function (data) {
+        progressbar.hide();
+        imageContainer.html(data);
+      },
+      error: function () {
+        progressbar.hide();
+        imageContainer.html('<p class="text-danger">Failed to generate reference card for selected controller.</p>');
+      }
+    });
+  }
+
+  controllerSelect.change(loadSelectedPreset);
+  loadSelectedPreset();
+}
