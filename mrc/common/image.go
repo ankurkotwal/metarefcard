@@ -168,9 +168,10 @@ func populateImage(dc *gg.Context, imageFilename string, imgSize image.Point,
 
 		// Iterate through contexts (in order) and texts (already sorted)
 		// to generate text to be displayed
+		sortedContexts := prepareContexts(overlayData.ContextToTexts)
 		fullText := ""
 		incrementalTexts := []string{""}
-		for _, context := range prepareContexts(overlayData.ContextToTexts) {
+		for _, context := range sortedContexts {
 			texts := overlayData.ContextToTexts[context]
 			// First get the full text to workout font size
 			for _, text := range texts {
@@ -186,20 +187,18 @@ func populateImage(dc *gg.Context, imageFilename string, imgSize image.Point,
 		fontSize = calcFontSize(fullText, fontCache, fontSize, targetWidth,
 			targetHeight, config.FontsDir, config.InputFont,
 			config.InputMinFontSize)
+		largeFont := fontCache.LoadFont(config.FontsDir, config.InputFont, fontSize)
+		smallFont := fontCache.LoadFont(config.FontsDir, config.InputFont, fontSize-1)
+		location := Point2d{X: float64(overlayData.PosAndSize.X),
+			Y: float64(overlayData.PosAndSize.Y)}
+
 		// Now create overlays for each text
-		// Ugh, second loop through texts
 		idx := 0
-		for _, context := range prepareContexts(overlayData.ContextToTexts) {
+		for _, context := range sortedContexts {
 			texts := overlayData.ContextToTexts[context]
 			for _, text := range texts {
-				largeFont := fontCache.LoadFont(config.FontsDir,
-					config.InputFont, fontSize)
-				smallFont := fontCache.LoadFont(config.FontsDir,
-					config.InputFont, fontSize-1)
 				offset, _ := measureString(largeFont, incrementalTexts[idx])
 				idx++
-				location := Point2d{X: float64(overlayData.PosAndSize.X),
-					Y: float64(overlayData.PosAndSize.Y)}
 				drawTextWithBackgroundRec(dc, text, float64(offset),
 					location, config.InputPixelXInset, config.InputPixelYInset,
 					targetHeight, pixelMultiplier, largeFont, smallFont,
@@ -263,11 +262,8 @@ func calcFontSize(text string, fontLoader FontLoader,
 			delta := (newFontSize - minFontSize) / 2
 			if delta == 0 {
 				// We're too big but can't go between min and current font size,
-				// return the min font size
-				if x > targetWidth {
-					newFontSize = minFontSize
-				}
-				// Found optimal size
+				// return the min font size.
+				newFontSize = minFontSize
 				break
 			}
 			newFontSize -= delta

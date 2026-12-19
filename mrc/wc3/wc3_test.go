@@ -48,6 +48,15 @@ func TestGetPresets(t *testing.T) {
 		t.Fatal("expected at least one WC3 preset")
 	}
 
+	// Verify GetPresets returns a defensive copy that callers cannot corrupt.
+	origID := presets[0].ID
+	presets[0].ID = "mutated"
+	presetsAgain := GetPresets(log)
+	if presetsAgain[0].ID != origID {
+		t.Fatalf("GetPresets returned shared slice; mutation leaked (%q != %q)", presetsAgain[0].ID, origID)
+	}
+	presets[0].ID = origID
+
 	seen := make(map[string]bool)
 	for _, p := range presets {
 		if p.ID == "" || p.Label == "" || p.Device == "" || p.Scheme == "" {
@@ -176,15 +185,16 @@ func TestBuildOverlays_Errors(t *testing.T) {
 
 	t.Run("unknown and invalid inputs logged", func(t *testing.T) {
 		tmpFile := filepath.Join(t.TempDir(), "wc3_bad_inputs.yaml")
-		content := "Logo: wc3\nPresets:\n  - id: badin\n    label: BadIn\n    device: TestDev\n    scheme: s1\nSchemes:\n  s1:\n    Space:\n      MissingBtn: [Fire]\n      InvalidBtn: [Jump]\n      ValidBtn: [Roll]\n"
+		content := "Logo: wc3\nPresets:\n  - id: badin\n    label: BadIn\n    device: TestDev\n    scheme: s1\nSchemes:\n  s1:\n    Space:\n      MissingBtn: [Fire]\n      InvalidBtn: [Jump]\n      ZeroSizeBtn: [Boost]\n      ValidBtn: [Roll]\n"
 		if err := os.WriteFile(tmpFile, []byte(content), 0644); err != nil {
 			t.Fatal(err)
 		}
 		cfgCopy := *mrcCfg
 		cfgCopy.Devices.Index = common.DeviceMap{
 			"TestDev": common.DeviceInputs{
-				"InvalidBtn": {X: -1, Y: -1, W: 50, H: 50},
-				"ValidBtn":   {X: 100, Y: 100, W: 200, H: 50},
+				"InvalidBtn":  {X: -1, Y: -1, W: 50, H: 50},
+				"ZeroSizeBtn": {X: 100, Y: 100, W: 0, H: 50},
+				"ValidBtn":    {X: 100, Y: 100, W: 200, H: 50},
 			},
 		}
 		cfgCopy.Devices.ImageMap = common.ImageMap{"TestDev": "xbox"}
@@ -202,8 +212,8 @@ func TestBuildOverlays_Errors(t *testing.T) {
 				errCount++
 			}
 		}
-		if errCount != 2 {
-			t.Errorf("expected 2 error logs for missing/invalid inputs, got %d", errCount)
+		if errCount != 3 {
+			t.Errorf("expected 3 error logs for missing/invalid inputs, got %d", errCount)
 		}
 	})
 }

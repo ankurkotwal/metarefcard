@@ -94,6 +94,7 @@ func PopulateImageOverlays(neededDevices Set, config *Config, log *Logger,
 						if !found {
 							log.Err("%s unknown input to lookup %s for device %s",
 								label, input, shortName)
+							continue
 						}
 						if inputData.X == 0 && inputData.Y == 0 {
 							log.Err("%s location 0,0 for %s device %s %v",

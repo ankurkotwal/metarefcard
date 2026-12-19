@@ -312,3 +312,42 @@ func TestGenerateImageOverlays_NewOverlayForExistingImage(t *testing.T) {
 		t.Errorf("Wrong text for btn2: %v", imgOverlays["dev1:btn2"].ContextToTexts)
 	}
 }
+
+func TestPopulateImageOverlays_UnknownInputDoesNotLogDuplicateZeroLocation(t *testing.T) {
+	log := NewLog()
+	config := &Config{
+		Devices: Devices{
+			Index: DeviceMap{
+				"d1": DeviceInputs{
+					"btn1": InputData{X: 10, Y: 10, W: 50, H: 30},
+				},
+			},
+			ImageMap: ImageMap{"d1": "d1.jpg"},
+		},
+	}
+
+	needed := Set{"d1": true}
+	binds := GameBindsByProfile{
+		ProfileDefault: GameDeviceContextActions{
+			"d1": GameContextActions{
+				"ctx1": GameActions{
+					"action1": GameInput{"missing", ""},
+				},
+			},
+		},
+	}
+	gameData := GameData{
+		InputLabels: map[string]string{"action1": "Action 1"},
+		InputMap:    make(DeviceInputTypeMapping),
+	}
+	matchFunc := func(deviceName string, actionData GameInput,
+		deviceInputs DeviceInputs, gameInputMap InputTypeMapping, log *Logger) (GameInput, string) {
+		return GameInput{"missing"}, "TestLabel"
+	}
+
+	PopulateImageOverlays(needed, config, log, binds, gameData, matchFunc)
+
+	if len(log.Entries) != 1 {
+		t.Fatalf("expected exactly 1 error log for unknown input (no duplicate 0,0 log), got %d: %+v", len(log.Entries), log.Entries)
+	}
+}
