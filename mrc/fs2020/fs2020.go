@@ -92,8 +92,8 @@ func loadInputFiles(files [][]byte, deviceShortNameMap common.DeviceNameFullToSh
 				// EOF means we're done.
 				break
 			} else if err != nil {
-				log.Err("FS2020 decoding token %s in file %s", err, file)
-				return gameBinds, neededDevices, contextsToColours
+				log.Err("FS2020 decoding token %s in file %d", err, idx)
+				break
 			}
 
 			switch ty := token.(type) {
@@ -135,6 +135,10 @@ func loadInputFiles(files [][]byte, deviceShortNameMap common.DeviceNameFullToSh
 						}
 					}
 				case "Context":
+					if contextActions == nil {
+						log.Err("FS2020 context found outside device")
+						break
+					}
 					// Found new context
 					var contextName string
 					for _, attr := range ty.Attr {
@@ -156,6 +160,10 @@ func loadInputFiles(files [][]byte, deviceShortNameMap common.DeviceNameFullToSh
 						contextActions[contextName] = currentContext
 					}
 				case "Action":
+					if currentContext == nil {
+						log.Err("FS2020 action found outside context")
+						break
+					}
 					// Found new action
 					currentKeyType = keyUnknown
 					var actionName string
@@ -181,6 +189,9 @@ func loadInputFiles(files [][]byte, deviceShortNameMap common.DeviceNameFullToSh
 				case "Secondary":
 					currentKeyType = keySecondary
 				case "KEY":
+					if currentAction == nil {
+						break
+					}
 					for _, attr := range ty.Attr {
 						if attr.Name.Local == "Information" {
 							switch currentKeyType {
@@ -189,8 +200,8 @@ func loadInputFiles(files [][]byte, deviceShortNameMap common.DeviceNameFullToSh
 							case keySecondary:
 								currentAction[common.InputSecondary] = attr.Value
 							}
+							break
 						}
-						break
 					}
 				}
 			case xml.CharData:

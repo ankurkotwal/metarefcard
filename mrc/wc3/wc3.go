@@ -3,13 +3,25 @@ package wc3
 import (
 	"fmt"
 	"sort"
+	"sync"
 
 	"github.com/ankurkotwal/metarefcard/mrc/common"
 )
 
-const (
-	gameLabel  = "wc3"
-	configFile = "config/wc3.yaml"
+const configFile = "config/wc3.yaml"
+
+var (
+	defaultConfigOnce sync.Once
+	defaultConfig     Config
+
+	// semanticColours pins legend colours so wc3.html stays consistent even for
+	// schemes (like joysticks) that omit LB Modifier or Nav Map contexts.
+	semanticColours = map[string]int{
+		"1. Space Flight": 0, // Blue
+		"2. LB Modifier":  1, // Red
+		"3. Nav Map":      2, // Orange
+		"4. On the Ship":  3, // Green
+	}
 )
 
 // Preset describes a selectable pre-built controller scheme for Wing Commander III.
@@ -37,20 +49,31 @@ func LoadConfig(filename string, log *common.Logger) Config {
 	return cfg
 }
 
-// GetPresets loads and returns the ordered list of pre-built controller presets.
+func getDefaultConfig(log *common.Logger) Config {
+	defaultConfigOnce.Do(func() {
+		defaultConfig = LoadConfig(configFile, log)
+	})
+	return defaultConfig
+}
+
+// GetPresets loads and returns a copy of the ordered list of pre-built controller presets.
 func GetPresets(log *common.Logger) []Preset {
-	return LoadConfig(configFile, log).Presets
+	presets := getDefaultConfig(log).Presets
+	return append([]Preset(nil), presets...)
 }
 
 // BuildOverlays constructs the image overlays and context colour map for the
 // selected preset ID.
 func BuildOverlays(presetID string, mrcConfig *common.Config, log *common.Logger) (common.OverlaysByProfile, common.ContextToColours, string, error) {
-	return BuildOverlaysFromFile(configFile, presetID, mrcConfig, log)
+	return buildOverlaysFromConfig(getDefaultConfig(log), presetID, mrcConfig, log)
 }
 
 // BuildOverlaysFromFile builds image overlays from a specific WC3 YAML config file.
 func BuildOverlaysFromFile(filename string, presetID string, mrcConfig *common.Config, log *common.Logger) (common.OverlaysByProfile, common.ContextToColours, string, error) {
-	wc3Cfg := LoadConfig(filename, log)
+	return buildOverlaysFromConfig(LoadConfig(filename, log), presetID, mrcConfig, log)
+}
+
+func buildOverlaysFromConfig(wc3Cfg Config, presetID string, mrcConfig *common.Config, log *common.Logger) (common.OverlaysByProfile, common.ContextToColours, string, error) {
 
 	var selected *Preset
 	for i := range wc3Cfg.Presets {
@@ -91,14 +114,6 @@ func BuildOverlaysFromFile(filename string, presetID string, mrcConfig *common.C
 		contexts[ctx] = ""
 	}
 	common.GenerateContextColours(contexts, mrcConfig)
-	// Pin semantic colours so the legend on wc3.html stays consistent even for
-	// schemes (like joysticks) that omit LB Modifier or Nav Map contexts.
-	semanticColours := map[string]int{
-		"1. Space Flight": 0, // Blue
-		"2. LB Modifier":  1, // Red
-		"3. Nav Map":      2, // Orange
-		"4. On the Ship":  3, // Green
-	}
 	for ctx := range contexts {
 		if idx, ok := semanticColours[ctx]; ok && idx < len(mrcConfig.AlternateColours) {
 			contexts[ctx] = mrcConfig.AlternateColours[idx]
@@ -128,7 +143,8 @@ func BuildOverlaysFromFile(filename string, presetID string, mrcConfig *common.C
 				log.Err("wc3 unknown input %q for device %q", inputKey, selected.Device)
 				continue
 			}
-			if inputData.X == -1 || inputData.Y == -1 || (inputData.X == 0 && inputData.Y == 0) {
+			if inputData.X == -1 || inputData.Y == -1 || (inputData.X == 0 && inputData.Y == 0) ||
+				inputData.W <= 0 || inputData.H <= 0 {
 				log.Err("wc3 invalid location for input %q on device %q: %+v", inputKey, selected.Device, inputData)
 				continue
 			}

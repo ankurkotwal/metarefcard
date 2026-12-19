@@ -68,7 +68,7 @@ function inputFileChange(generateButton, inputFile, files, filesContainer) {
   }
 
   newFiles.forEach(file => {
-    let fileElement = $(`<option>${file.name}</option>`);
+    let fileElement = $('<option>').text(file.name);
     fileElement.data('fileData', file);
     filesContainer.append(fileElement);
 
@@ -122,26 +122,41 @@ function registerPresetHandlers(game) {
     navItem.className += ' active';
   }
 
+  let activeRequest = null;
+
   function loadSelectedPreset() {
     let controller = controllerSelect.val();
     if (!controller) {
       return;
     }
+    if (activeRequest) {
+      activeRequest.abort();
+      activeRequest = null;
+    }
     imageContainer.empty();
     progressbar.show();
-    $.ajax({
+    let xhr = $.ajax({
       url: '/api/' + game,
       data: { controller: controller },
       type: 'GET',
       success: function (data) {
+        if (xhr !== activeRequest) {
+          return;
+        }
+        activeRequest = null;
         progressbar.hide();
         imageContainer.html(data);
       },
-      error: function () {
+      error: function (_jqXHR, textStatus) {
+        if (textStatus === 'abort' || xhr !== activeRequest) {
+          return;
+        }
+        activeRequest = null;
         progressbar.hide();
         imageContainer.html('<p class="text-danger">Failed to generate reference card for selected controller.</p>');
       }
     });
+    activeRequest = xhr;
   }
 
   controllerSelect.change(loadSelectedPreset);

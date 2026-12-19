@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"fmt"
+	"html"
 	"html/template"
 	"io"
 	"mime/multipart"
@@ -73,13 +74,19 @@ func GetServer(debugMode bool, gameArgs GameToInputFiles) (*gin.Engine, string) 
 		// Flight simulator endpoint
 		router.POST(fmt.Sprintf("/api/%s", label), func(c *gin.Context) {
 			// Use the posted form data
-			sendResponse(loadFormFiles(c, log), handleRequest, matchGameInputToModel, c)
+			reqLog := common.NewLog()
+			sendResponseWithLog(loadFormFiles(c, reqLog), handleRequest, matchGameInputToModel, reqLog, c)
 		})
 		if debugMode {
 			router.GET(fmt.Sprintf("/test/%s", label), func(c *gin.Context) {
 				// Use local files (specified on the command line)
-				sendResponse(loadLocalFiles(*gameArgs[label], log), handleRequest,
-					matchGameInputToModel, c)
+				reqLog := common.NewLog()
+				var localFiles [][]byte
+				if files := gameArgs[label]; files != nil {
+					localFiles = loadLocalFiles(*files, reqLog)
+				}
+				sendResponseWithLog(localFiles, handleRequest,
+					matchGameInputToModel, reqLog, c)
 			})
 		}
 
@@ -139,13 +146,7 @@ func processMultipartFiles(inputFiles []*multipart.FileHeader, log *common.Logge
 	
 	files := make([][]byte, len(inputFiles))
 	for idx, file := range inputFiles {
-		multipart, err := opener(file)
-		if err != nil {
-			log.Err("Error opening multipart file %s - %s", file.Filename, err)
-			continue
-		}
-		defer multipart.Close()
-		contents, err := io.ReadAll(multipart)
+		contents, err := readMultipartFile(file, opener)
 		if err != nil {
 			log.Err("Error reading multipart file %s - %s", file.Filename, err)
 			continue
@@ -155,11 +156,24 @@ func processMultipartFiles(inputFiles []*multipart.FileHeader, log *common.Logge
 	return files
 }
 
+func readMultipartFile(file *multipart.FileHeader, opener func(*multipart.FileHeader) (multipart.File, error)) ([]byte, error) {
+	mp, err := opener(file)
+	if err != nil {
+		return nil, err
+	}
+	defer mp.Close()
+	return io.ReadAll(mp)
+}
+
 func sendResponse(loadedFiles [][]byte, handler common.FuncRequestHandler,
 	matchFunc common.FuncMatchGameInputToModel, c *gin.Context) {
-	log := common.NewLog()
+	sendResponseWithLog(loadedFiles, handler, matchFunc, common.NewLog(), c)
+}
 
-	// Call game handler to generate image overlayes
+func sendResponseWithLog(loadedFiles [][]byte, handler common.FuncRequestHandler,
+	matchFunc common.FuncMatchGameInputToModel, log *common.Logger, c *gin.Context) {
+
+	// Call game handler to generate image overlays
 	gameData, gameBinds, gameDevices, gameContexts, gameLogo :=
 		handler(loadedFiles, config, log)
 	overlaysByImage := common.PopulateImageOverlays(gameDevices, config, log,
@@ -178,7 +192,7 @@ func sendPresetResponse(controllerID string, c *gin.Context) {
 	overlaysByProfile, gameContexts, gameLogo, err := wc3.BuildOverlays(controllerID, config, log)
 	if err != nil {
 		c.Data(http.StatusBadRequest, "text/html; charset=utf-8",
-			[]byte(fmt.Sprintf(`<p class="text-danger">%s</p>`, err.Error())))
+			[]byte(fmt.Sprintf(`<p class="text-danger">%s</p>`, html.EscapeString(err.Error()))))
 		return
 	}
 

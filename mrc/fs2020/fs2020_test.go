@@ -825,3 +825,96 @@ func TestLoadInputFiles_XMLDecodeError(t *testing.T) {
 		t.Error("Expected error to be logged for XML decode failure")
 	}
 }
+
+func TestLoadInputFiles_KeyNonFirstAttribute(t *testing.T) {
+	log := common.NewLog()
+	deviceMap := common.DeviceNameFullToShort{
+		"Alpha Flight Controls": "AlphaFlightControls",
+	}
+
+	xmlData := []byte(`
+		<Device DeviceName="Alpha Flight Controls">
+			<Context ContextName="PLANE">
+				<Action ActionName="KEY_AP_MASTER">
+					<Primary>
+						<KEY OtherAttr="ignored" Information="Button 4"/>
+					</Primary>
+					<Secondary>
+						<KEY First="1" Second="2" Information="Button 5"/>
+					</Secondary>
+				</Action>
+			</Context>
+		</Device>
+	`)
+
+	gameBinds, _, _ := loadInputFiles([][]byte{xmlData}, deviceMap, log, false, false)
+	action := gameBinds[common.ProfileDefault]["AlphaFlightControls"]["PLANE"]["KEY_AP_MASTER"]
+	if len(action) != common.NumInputs {
+		t.Fatalf("expected %d inputs, got %d", common.NumInputs, len(action))
+	}
+	if action[common.InputPrimary] != "Button 4" {
+		t.Errorf("expected primary 'Button 4', got %q", action[common.InputPrimary])
+	}
+	if action[common.InputSecondary] != "Button 5" {
+		t.Errorf("expected secondary 'Button 5', got %q", action[common.InputSecondary])
+	}
+}
+
+func TestLoadInputFiles_MalformedStructureNoPanic(t *testing.T) {
+	log := common.NewLog()
+	deviceMap := common.DeviceNameFullToShort{
+		"Alpha Flight Controls": "AlphaFlightControls",
+	}
+
+	// Context outside Device, Action outside Context, KEY outside Action.
+	malformedXML := []byte(`
+		<Root>
+			<Context ContextName="ORPHAN_CTX"/>
+			<Action ActionName="ORPHAN_ACT"/>
+			<Primary><KEY Information="Button 1"/></Primary>
+		</Root>
+	`)
+
+	gameBinds, neededDevices, _ := loadInputFiles([][]byte{malformedXML}, deviceMap, log, false, false)
+	if len(neededDevices) != 0 {
+		t.Errorf("expected no needed devices, got %v", neededDevices)
+	}
+	if len(gameBinds[common.ProfileDefault]) != 0 {
+		t.Errorf("expected no binds, got %v", gameBinds)
+	}
+	errCount := 0
+	for _, entry := range log.Entries {
+		if entry.IsError {
+			errCount++
+		}
+	}
+	if errCount != 2 {
+		t.Errorf("expected 2 errors for orphan context and action, got %d", errCount)
+	}
+}
+
+func TestLoadInputFiles_DecodeErrorContinuesRemainingFiles(t *testing.T) {
+	log := common.NewLog()
+	deviceMap := common.DeviceNameFullToShort{
+		"Alpha Flight Controls": "AlphaFlightControls",
+	}
+
+	badFile := []byte(`<Device DeviceName="Alpha Flight Controls"><Broken`)
+	goodFile := []byte(`
+		<Device DeviceName="Alpha Flight Controls">
+			<Context ContextName="PLANE">
+				<Action ActionName="KEY_AP_MASTER">
+					<Primary><KEY Information="Button 4"/></Primary>
+				</Action>
+			</Context>
+		</Device>
+	`)
+
+	gameBinds, neededDevices, _ := loadInputFiles([][]byte{badFile, goodFile}, deviceMap, log, false, false)
+	if !neededDevices["AlphaFlightControls"] {
+		t.Error("expected second valid file to still be processed after decode error in first file")
+	}
+	if gameBinds[common.ProfileDefault]["AlphaFlightControls"]["PLANE"]["KEY_AP_MASTER"][common.InputPrimary] != "Button 4" {
+		t.Error("expected valid binding from second file to be recorded")
+	}
+}

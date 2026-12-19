@@ -820,4 +820,48 @@ func TestRenderImages_MultipleImages(t *testing.T) {
 	}
 }
 
+func TestDebugRoute_NilGameArgsAndFormErrorLogging(t *testing.T) {
+	origWD, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("getwd: %v", err)
+	}
+	repoRoot, err := filepath.Abs("..")
+	if err != nil {
+		t.Fatalf("abs repo root: %v", err)
+	}
+	if err := os.Chdir(repoRoot); err != nil {
+		t.Fatalf("chdir repo root: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = os.Chdir(origWD)
+	})
+
+	// Pass nil gameArgs in debug mode to verify /test/:label does not panic.
+	router, _ := GetServer(true, nil)
+
+	t.Run("GET /test/fs2020 with nil gameArgs does not panic", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/test/fs2020", nil)
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+
+		if w.Code != http.StatusOK {
+			t.Errorf("expected 200 OK, got %d", w.Code)
+		}
+	})
+
+	t.Run("POST /api/fs2020 with invalid multipart surfaces error in response log", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/fs2020", bytes.NewBufferString("not-multipart"))
+		req.Header.Set("Content-Type", "text/plain")
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+
+		if w.Code != http.StatusOK {
+			t.Errorf("expected 200 OK, got %d", w.Code)
+		}
+		if !bytes.Contains(w.Body.Bytes(), []byte("Error getting MultipartForm")) {
+			t.Errorf("expected multipart error to be rendered in per-request response log, got: %s", w.Body.String())
+		}
+	})
+}
+
 
